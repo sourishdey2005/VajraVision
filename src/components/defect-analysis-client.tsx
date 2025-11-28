@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect, useMemo, useRef } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useState, useEffect, useMemo, useRef, useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import Image from 'next/image';
 import { Upload, FileTerminal, Wrench, Lightbulb, AlertTriangle, Loader2 } from 'lucide-react';
 import { analyzeImageAction, generateRecommendationsAction } from '@/lib/actions';
@@ -27,7 +27,7 @@ function SubmitButton({ children, ...props }: React.ComponentProps<typeof Button
 
 function RecommendationForm({ analysisResult }: { analysisResult: NonNullable<AnalysisState['result']> }) {
   const initialState: RecommendationState = {};
-  const [state, formAction] = useFormState(generateRecommendationsAction, initialState);
+  const [state, formAction] = useActionState(generateRecommendationsAction, initialState);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -73,7 +73,7 @@ function RecommendationForm({ analysisResult }: { analysisResult: NonNullable<An
 
 export function DefectAnalysisClient() {
   const initialState: AnalysisState = { formKey: 0 };
-  const [state, formAction] = useFormState(analyzeImageAction, initialState);
+  const [state, formAction] = useActionState(analyzeImageAction, initialState);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);

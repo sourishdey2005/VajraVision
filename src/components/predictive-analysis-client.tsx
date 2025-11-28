@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useEffect, useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { predictFailuresAction, type PredictionState } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -23,7 +23,7 @@ function SubmitButton() {
 
 export function PredictiveAnalysisClient() {
   const initialState: PredictionState = {};
-  const [state, formAction] = useFormState(predictFailuresAction, initialState);
+  const [state, formAction] = useActionState(predictFailuresAction, initialState);
   const { toast } = useToast();
 
   useEffect(() => {
