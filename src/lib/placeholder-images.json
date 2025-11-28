@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "transformer-placeholder",
+      "description": "A placeholder image of an electrical transformer.",
+      "imageUrl": "https://images.unsplash.com/photo-1723916073828-64bddeca9c20?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxlbGVjdHJpY2FsJTIwdHJhbnNmb3JtZXJ8ZW58MHx8fHwxNzY0MzU1OTU2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "electrical transformer"
+    }
+  ]
 }
