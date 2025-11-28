@@ -1,14 +1,16 @@
+
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ScanSearch, LineChart } from "lucide-react";
+import { ScanSearch, LineChart, Video } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 
 
 const links = [
   { href: "/", label: "Defect Analysis", icon: ScanSearch },
+  { href: "/live-inspection", label: "Live Inspection", icon: Video },
   { href: "/predictive-analysis", label: "Predictive Analysis", icon: LineChart },
 ];
 
