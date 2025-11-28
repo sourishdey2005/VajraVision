@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef, useActionState } from 'react';
 import React from 'react';
-import { useFormStatus, useActionState } from 'react-dom';
+import { useFormStatus } from 'react-dom';
 import Image from 'next/image';
 import { Upload, FileTerminal, Wrench, Lightbulb, AlertTriangle, Loader2, Volume2 } from 'lucide-react';
 import { analyzeImageAction, generateRecommendationsAction, textToSpeechAction } from '@/lib/actions';
