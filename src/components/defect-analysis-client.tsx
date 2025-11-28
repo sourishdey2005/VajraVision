@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect, useMemo, useRef, useActionState } from 'react';
-import { useFormStatus } from 'react-dom';
+import { useState, useEffect, useMemo, useRef } from 'react';
+import React from 'react';
+import { useFormStatus, useActionState } from 'react-dom';
 import Image from 'next/image';
-import { Upload, FileTerminal, Wrench, Lightbulb, AlertTriangle, Loader2 } from 'lucide-react';
-import { analyzeImageAction, generateRecommendationsAction } from '@/lib/actions';
+import { Upload, FileTerminal, Wrench, Lightbulb, AlertTriangle, Loader2, Volume2 } from 'lucide-react';
+import { analyzeImageAction, generateRecommendationsAction, textToSpeechAction } from '@/lib/actions';
 import type { AnalysisState, RecommendationState } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -24,6 +25,68 @@ function SubmitButton({ children, ...props }: React.ComponentProps<typeof Button
     </Button>
   );
 }
+
+function AudioPlayer({ text }: { text: string }) {
+  const [audioData, setAudioData] = useState<string | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const audioRef = useRef<HTMLAudioElement>(null);
+
+  const handlePlay = async () => {
+    if (audioData) {
+      audioRef.current?.play();
+      return;
+    }
+
+    setIsLoading(true);
+    const formData = new FormData();
+    formData.append('text', text);
+    const result = await textToSpeechAction({}, formData);
+    setIsLoading(false);
+
+    if (result.result?.audioDataUri) {
+      setAudioData(result.result.audioDataUri);
+    } else if (result.error) {
+      // Handle error
+      console.error("TTS Error:", result.error);
+    }
+  };
+
+  useEffect(() => {
+    if (audioData && audioRef.current) {
+      audioRef.current.play();
+    }
+  }, [audioData]);
+
+  useEffect(() => {
+    const audioElement = audioRef.current;
+    if (!audioElement) return;
+
+    const onPlay = () => setIsPlaying(true);
+    const onPause = () => setIsPlaying(false);
+    const onEnded = () => setIsPlaying(false);
+
+    audioElement.addEventListener('play', onPlay);
+    audioElement.addEventListener('pause', onPause);
+    audioElement.addEventListener('ended', onEnded);
+
+    return () => {
+      audioElement.removeEventListener('play', onPlay);
+      audioElement.removeEventListener('pause', onPause);
+      audioElement.removeEventListener('ended', onEnded);
+    };
+  }, []);
+
+  return (
+    <div>
+      <Button variant="ghost" size="icon" onClick={handlePlay} disabled={isLoading || isPlaying}>
+        {isLoading ? <Loader2 className="animate-spin" /> : <Volume2 />}
+      </Button>
+      {audioData && <audio ref={audioRef} src={audioData} className="hidden" />}
+    </div>
+  );
+}
+
 
 function RecommendationForm({ analysisResult }: { analysisResult: NonNullable<AnalysisState['result']> }) {
   const initialState: RecommendationState = {};
@@ -62,7 +125,10 @@ function RecommendationForm({ analysisResult }: { analysisResult: NonNullable<An
         </form>
         {state.result && (
           <div className="mt-6 space-y-4 pt-4 border-t">
-            <h4 className="font-semibold text-lg">Generated Advice:</h4>
+              <div className="flex justify-between items-start">
+              <h4 className="font-semibold text-lg">Generated Advice:</h4>
+              <AudioPlayer text={state.result.recommendations} />
+            </div>
             <p className="text-sm text-muted-foreground whitespace-pre-wrap">{state.result.recommendations}</p>
           </div>
         )}
@@ -187,7 +253,10 @@ export function DefectAnalysisClient() {
                 <FileTerminal />
                 <CardTitle className="font-headline">Analysis Report</CardTitle>
               </div>
-              <StatusBadge severity={state.result.severity} />
+              <div className="flex items-center gap-2">
+                <AudioPlayer text={state.result.report} />
+                <StatusBadge severity={state.result.severity} />
+              </div>
             </CardHeader>
             <CardContent>
               <p className="text-muted-foreground whitespace-pre-wrap">{state.result.report}</p>

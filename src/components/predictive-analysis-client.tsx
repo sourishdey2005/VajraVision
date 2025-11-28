@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useActionState } from 'react';
-import { useFormStatus } from 'react-dom';
+import { useEffect } from 'react';
+import React from 'react';
+import { useFormStatus, useActionState } from 'react-dom';
 import { predictFailuresAction, type PredictionState } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';

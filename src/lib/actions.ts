@@ -8,6 +8,8 @@ import { generateMaintenanceRecommendations } from '@/ai/flows/generate-maintena
 import type { MaintenanceRecommendationsOutput } from '@/ai/flows/generate-maintenance-recommendations';
 import { predictFutureFailures } from '@/ai/flows/predict-future-failures';
 import type { PredictFutureFailuresOutput } from '@/ai/flows/predict-future-failures';
+import { textToSpeech } from '@/ai/flows/text-to-speech';
+import type { TextToSpeechOutput } from '@/ai/flows/text-to-speech';
 
 
 async function fileToDataUri(file: File): Promise<string> {
@@ -112,6 +114,36 @@ export async function predictFailuresAction(prevState: PredictionState, formData
     return { result };
   } catch (e) {
     const error = e instanceof Error ? e.message : 'An unknown error occurred during prediction.';
+    return { error };
+  }
+}
+
+// Text-to-Speech Action
+const ttsSchema = z.object({
+  text: z.string().min(1, 'Text is required for speech synthesis.'),
+});
+
+export type TTSState = {
+  result?: TextToSpeechOutput;
+  error?: string;
+};
+
+export async function textToSpeechAction(prevState: TTSState, formData: FormData): Promise<TTSState> {
+  const validatedFields = ttsSchema.safeParse({
+    text: formData.get('text'),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      error: validatedFields.error.flatten().fieldErrors.text?.[0],
+    };
+  }
+  
+  try {
+    const result = await textToSpeech(validatedFields.data);
+    return { result };
+  } catch (e) {
+    const error = e instanceof Error ? e.message : 'An unknown error occurred during speech synthesis.';
     return { error };
   }
 }
